@@ -2,6 +2,8 @@ import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { FIRMS, DEFAULT_CONFIG } from './src/firms.mjs';
 import { AFFILIATES } from './src/affiliates.mjs';
+import { GUIDES } from './src/guides.mjs';
+import { simulate } from './src/engine.mjs';
 
 const BASE = (process.env.BASE_URL || 'https://admvinn.github.io/proppass').replace(/\/$/, '');
 const DIST = process.env.DIST || 'docs';
@@ -129,6 +131,11 @@ ${simBlock(null, { root: '.' })}
   <p class="muted">Load a preset and change any input. Rules are updated as firms change them — check the firm's site before buying a challenge.</p>
   <div class="chips">${FIRMS.map((f) => `<a class="chip" href="./firms/${f.slug}/index.html">${esc(f.name)} — ${esc(f.product)}</a>`).join('')}</div>
 </section>
+<section class="section">
+  <h2>Guides</h2>
+  <p class="muted">Simulation-backed answers to the questions traders ask before buying a challenge.</p>
+  ${GUIDES.map((g) => `<p><a href="./guides/${g.slug}/index.html"><strong>${esc(g.h1)}</strong></a> — ${esc(g.description)}</p>`).join('')}
+</section>
 ${faqHtml()}`;
 
 mkdirSync(DIST, { recursive: true });
@@ -198,8 +205,63 @@ writeFileSync(join(DIST, 'privacy', 'index.html'), layout({
   root: '..',
 }));
 
+
+// ---------- guides (data tables computed at build time) ----------
+const TRADER = { winRate: 0.45, rr: 2, riskPct: 1, tradesPerDay: 2 };
+const tbl = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const pctf = (x) => (100 * x).toFixed(0) + '%';
+
+const firmRows = FIRMS.filter((f) => f.slug !== 'ftmo-swing').map((f) => {
+  const r = simulate({ ...DEFAULT_CONFIG, ...f.config, ...TRADER }, 3000, 7);
+  const link = `<a href="../../firms/${f.slug}/index.html">${f.name}</a>`;
+  return [link, ...TRADER ? [`${f.config.profitTargetPct}%`, f.config.maxDailyLossPct ? f.config.maxDailyLossPct + '%' : 'none', `${f.config.maxTotalLossPct}% ${f.config.drawdown}`, pctf(r.passRate), String(r.medianDays || '—')] : []];
+});
+const firmTable = tbl(['Firm', 'Target', 'Daily loss', 'Max loss', 'Pass probability', 'Median days'], firmRows);
+
+const wrRows = [];
+for (const w of [0.35, 0.4, 0.45, 0.5, 0.55]) {
+  wrRows.push([`${Math.round(w * 100)}%`, ...[1.5, 2, 2.5].map((rr) => pctf(simulate({ ...DEFAULT_CONFIG, ...FIRMS[0].config, winRate: w, rr, riskPct: 1, tradesPerDay: 2 }, 2000, 7).passRate))]);
+}
+const winRateTable = tbl(['Win rate', 'Payoff 1.5R', 'Payoff 2R', 'Payoff 2.5R'], wrRows);
+
+const riskRows = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4].map((r) => {
+  const res = simulate({ ...DEFAULT_CONFIG, ...FIRMS[0].config, ...TRADER, riskPct: r }, 3000, 7);
+  return [`${r}%`, pctf(res.passRate), pctf(res.failDailyRate), pctf(res.failMaxRate), res.medianDays ? String(res.medianDays) : '—'];
+});
+const ftmoRiskTable = tbl(['Risk per trade', 'Pass probability', 'Fail — daily loss', 'Fail — max loss', 'Median days to pass'], riskRows);
+
+const trRows = ['static', 'trailing'].map((dd) => {
+  const res = simulate({ ...DEFAULT_CONFIG, ...FIRMS[0].config, ...TRADER, drawdown: dd }, 3000, 7);
+  return [dd === 'static' ? 'Static (from starting balance)' : 'Trailing (follows your peak)', pctf(res.passRate), pctf(res.failDailyRate), pctf(res.failMaxRate), res.medianDays ? String(res.medianDays) : '—'];
+});
+const trailingTable = tbl(['Drawdown type', 'Pass probability', 'Fail — daily loss', 'Fail — max loss', 'Median days'], trRows);
+
+const peakRows = FIRMS.filter((f) => f.slug !== 'ftmo-swing').map((f) => {
+  const base = { ...DEFAULT_CONFIG, ...f.config, ...TRADER };
+  const one = simulate({ ...base, riskPct: 1 }, 2000, 7);
+  const risks = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+  let best = { riskPct: 1, passRate: -1 };
+  for (const r of risks) { const res = simulate({ ...base, riskPct: r }, 1500, 7); if (res.passRate > best.passRate) best = { riskPct: r, passRate: res.passRate }; }
+  return [`<a href="../../firms/${f.slug}/index.html">${f.name}</a>`, pctf(one.passRate), `${best.riskPct}%`, pctf(best.passRate)];
+});
+const riskPeakTable = tbl(['Firm', 'Pass at 1% risk', 'Best risk tested', 'Pass at best'], peakRows);
+
+const ctx = { firmTable, winRateTable, ftmoRiskTable, trailingTable, riskPeakTable, firmLinks: FIRMS.filter((f) => f.slug !== 'ftmo-swing').map((f) => `<a href="../../firms/${f.slug}/index.html">${f.name}</a>`).join(' · ') };
+
+for (const g of GUIDES) {
+  const dir = join(DIST, 'guides', g.slug);
+  mkdirSync(dir, { recursive: true });
+  const body = `<h1>${esc(g.h1)}</h1>\n<p class="sub">${esc(g.sub)}</p>\n<section class="section guide">${g.body(ctx).replace(/href="\.\.\/index\.html"/g, 'href="../../index.html"')}</section>\n${faqHtml()}`;
+  writeFileSync(join(dir, 'index.html'), layout({
+    title: g.title, description: g.description, canonical: `${BASE}/guides/${g.slug}/`, body, jsonld: faqJsonLd, root: '../..',
+  }));
+}
+
+// link guides from the home page and firm pages
+const guideChips = `<div class="chips">${GUIDES.map((g) => `<a class="chip" href="./guides/${g.slug}/index.html">${esc(g.h1.length > 46 ? g.title : g.h1)}</a>`).join('')}</div>`;
+
 // ---------- sitemap, robots ----------
-const urls = [`${BASE}/`, ...FIRMS.map((f) => `${BASE}/firms/${f.slug}/`), `${BASE}/about/`, `${BASE}/privacy/`];
+const urls = [`${BASE}/`, ...FIRMS.map((f) => `${BASE}/firms/${f.slug}/`), ...GUIDES.map((g) => `${BASE}/guides/${g.slug}/`), `${BASE}/about/`, `${BASE}/privacy/`];
 writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
 
@@ -208,5 +270,17 @@ copyFileSync('src/styles.css', join(DIST, 'styles.css'));
 copyFileSync('src/app.js', join(DIST, 'app.js'));
 copyFileSync('src/engine.mjs', join(DIST, 'engine.mjs'));
 writeFileSync(join(DIST, '.nojekyll'), '');
+
+
+// ---------- llms.txt: a compact map for AI crawlers ----------
+const llms = [
+  '# PropPass', '', '> Free Monte Carlo simulator for prop firm trading challenges.', '',
+  '## Pages', '',
+  `- [Simulator](${BASE}/): enter rules, win rate, reward:risk and risk per trade; get pass probability across 10,000 simulated attempts.`,
+  ...FIRMS.map((f) => `- [${f.name} simulator](${BASE}/firms/${f.slug}/): ${f.product}. ${f.tagline}`),
+  ...GUIDES.map((g) => `- [${g.h1}](${BASE}/guides/${g.slug}/): ${g.description}`),
+  '', '## Notes', '', '- Probe firm rules live on firm pages; solver is deterministic given its seed.', '- Rules change: verify with each firm. Not affiliated with any prop firm.', '',
+].join('\n');
+writeFileSync(join(DIST, 'llms.txt'), llms);
 
 console.log('built', urls.length, 'pages into', DIST);

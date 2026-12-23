@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trailing vs Static Drawdown in Prop Firm Challenges</title>
+<meta name="description" content="The difference between trailing and static maximum drawdown, with simulated pass probabilities showing how much trailing drawdown lowers your chance of passing.">
+<link rel="canonical" href="https://admvinn.github.io/proppass/guides/trailing-vs-static-drawdown/">
+<meta property="og:title" content="Trailing vs Static Drawdown in Prop Firm Challenges">
+<meta property="og:description" content="The difference between trailing and static maximum drawdown, with simulated pass probabilities showing how much trailing drawdown lowers your chance of passing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://admvinn.github.io/proppass/guides/trailing-vs-static-drawdown/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233ddc97'/><path d='M7 21l6-7 4 4 6-8' stroke='%230b0f14' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this prop firm simulator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. PropPass runs entirely in your browser and is free to use, with no sign-up."}},{"@type":"Question","name":"How does the Monte Carlo simulation work?","acceptedAnswer":{"@type":"Answer","text":"Each attempt starts at your account size. Every trade risks a fixed percentage and wins with your assumed win rate at your assumed reward:risk ratio. The attempt fails if you breach the daily loss limit or the maximum loss (static or trailing), and passes once you reach the profit target after the minimum number of trading days. PropPass repeats this 10,000 times and reports the share of attempts that pass."}},{"@type":"Question","name":"What win rate and reward:risk should I use?","acceptedAnswer":{"@type":"Answer","text":"Use your own trading statistics — ideally from at least 50–100 trades. A common example is a 45% win rate with a 2R reward:risk ratio, which has positive expectancy (0.45 × 2 − 0.55 = 0.35R per trade)."}},{"@type":"Question","name":"Does risk per trade change my chance of passing?","acceptedAnswer":{"@type":"Answer","text":"Yes, a lot. Higher risk reaches the target faster when you win, but a smaller risk per trade makes the daily loss limit far less likely to be hit first. The \"pass probability vs risk per trade\" chart shows the sweet spot for your assumptions."}},{"@type":"Question","name":"What is the difference between static and trailing drawdown?","acceptedAnswer":{"@type":"Answer","text":"Static drawdown is measured from your initial balance. Trailing drawdown follows your highest balance (or equity), so profits raise the failure threshold — it punishes giving back open profit."}},{"@type":"Question","name":"Is the result a prediction of my real results?","acceptedAnswer":{"@type":"Answer","text":"No. It is a probability model based on the assumptions you enter: fixed risk, fixed reward:risk, independent trades with a constant win rate. Real trading has streaks, slippage, news events and changing volatility. Use it to compare rule sets and sizing, not to predict outcomes."}}]}</script>
+<script defer src="https://proppass-analytics.adm-vinn.workers.dev/hit.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="../../index.html"><span class="mark"></span>PropPass</a>
+  <nav>
+    <a href="../../index.html">Simulator</a>
+    <a href="../../firms/ftmo/index.html">FTMO</a><a href="../../firms/apex/index.html">Apex Trader Funding</a><a href="../../firms/topstep/index.html">Topstep</a><a href="../../firms/fundednext/index.html">FundedNext</a>
+  </nav>
+</div></header>
+<main class="wrap"><h1>Trailing vs static drawdown: what it costs you</h1>
+<p class="sub">Two challenges can have identical targets and limits on paper and very different pass probabilities. Trailing drawdown is why.</p>
+<section class="section guide">
+<p>A <strong>static</strong> maximum loss is measured from your starting balance: with a 10% limit on a $100,000 account, the attempt fails at $90,000 no matter how high the account climbed first. A <strong>trailing</strong> maximum loss follows your highest balance: if you run the account to $106,000, a 5% trailing limit now sits at $100,700 — giving back profit can fail you even though you are still above where you started.</p>
+<h2>Simulated difference</h2>
+<p>Same account, same target, same trader (45% win rate, 2R, 1% risk, 2 trades per day). Only the drawdown type changes.</p>
+<table><thead><tr><th>Drawdown type</th><th>Pass probability</th><th>Fail — daily loss</th><th>Fail — max loss</th><th>Median days</th></tr></thead><tbody><tr><td>Static (from starting balance)</td><td>97%</td><td>0%</td><td>3%</td><td>13</td></tr><tr><td>Trailing (follows your peak)</td><td>91%</td><td>0%</td><td>9%</td><td>12</td></tr></tbody></table>
+<p class="note">Trailing drawdown also moves the failure line up as you win, so the last stretch to the target becomes the most dangerous. Some firms stop trailing once the line reaches your starting balance; check the firm’s rules.</p>
+<h2>What to do about it</h2>
+<ul>
+<li>Prefer challenges with static drawdown when everything else is equal — the simulator usually shows a higher pass probability.</li>
+<li>If the drawdown trails, consider banking profit less aggressively: giving back open profit is what raises the failure line.</li>
+<li>Adjust the “Drawdown type” in the <a href="../../index.html">simulator</a> to see the difference on your own numbers.</li>
+</ul>
+<p>Firm pages: <a href="../../firms/ftmo/index.html">FTMO</a> · <a href="../../firms/apex/index.html">Apex Trader Funding</a> · <a href="../../firms/topstep/index.html">Topstep</a> · <a href="../../firms/fundednext/index.html">FundedNext</a> · <a href="../../firms/the5ers/index.html">The5ers</a></p></section>
+<section class="section faq"><h2>FAQ</h2><dl><dt>Is this prop firm simulator free?</dt><dd>Yes. PropPass runs entirely in your browser and is free to use, with no sign-up.</dd><dt>How does the Monte Carlo simulation work?</dt><dd>Each attempt starts at your account size. Every trade risks a fixed percentage and wins with your assumed win rate at your assumed reward:risk ratio. The attempt fails if you breach the daily loss limit or the maximum loss (static or trailing), and passes once you reach the profit target after the minimum number of trading days. PropPass repeats this 10,000 times and reports the share of attempts that pass.</dd><dt>What win rate and reward:risk should I use?</dt><dd>Use your own trading statistics — ideally from at least 50–100 trades. A common example is a 45% win rate with a 2R reward:risk ratio, which has positive expectancy (0.45 × 2 − 0.55 = 0.35R per trade).</dd><dt>Does risk per trade change my chance of passing?</dt><dd>Yes, a lot. Higher risk reaches the target faster when you win, but a smaller risk per trade makes the daily loss limit far less likely to be hit first. The &quot;pass probability vs risk per trade&quot; chart shows the sweet spot for your assumptions.</dd><dt>What is the difference between static and trailing drawdown?</dt><dd>Static drawdown is measured from your initial balance. Trailing drawdown follows your highest balance (or equity), so profits raise the failure threshold — it punishes giving back open profit.</dd><dt>Is the result a prediction of my real results?</dt><dd>No. It is a probability model based on the assumptions you enter: fixed risk, fixed reward:risk, independent trades with a constant win rate. Real trading has streaks, slippage, news events and changing volatility. Use it to compare rule sets and sizing, not to predict outcomes.</dd></dl></section></main>
+<footer><div class="wrap">
+  PropPass is a free Monte Carlo simulator for educational purposes. It is not financial advice and is not affiliated with any prop firm.
+  Firm rules change — always verify them on the firm's website. <a href="../../about/index.html">About</a> · <a href="../../privacy/index.html">Privacy</a>
+</div></footer>
+</body>
+</html>

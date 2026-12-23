@@ -1,0 +1,22 @@
+# PropPass
+
+> Free Monte Carlo simulator for prop firm trading challenges.
+
+## Pages
+
+- [Simulator](https://admvinn.github.io/proppass/): enter rules, win rate, reward:risk and risk per trade; get pass probability across 10,000 simulated attempts.
+- [FTMO simulator](https://admvinn.github.io/proppass/firms/ftmo/): FTMO Challenge — Normal (2-step). 10% target, 5% daily loss, 10% max loss, 4 minimum trading days.
+- [Apex Trader Funding simulator](https://admvinn.github.io/proppass/firms/apex/): Apex 50K Evaluation. 6% target, 5% trailing drawdown, no daily loss limit, 7 minimum trading days.
+- [Topstep simulator](https://admvinn.github.io/proppass/firms/topstep/): Topstep 50K Trading Combine. $3,000 target, $2,000 max loss, $1,000 daily loss limit, 5 minimum trading days.
+- [FundedNext simulator](https://admvinn.github.io/proppass/firms/fundednext/): FundedNext Stellar 2-Step 50K. 8% target in Phase 1, 5% daily loss, 10% max loss, 3 minimum trading days.
+- [The5ers simulator](https://admvinn.github.io/proppass/firms/the5ers/): The5ers High Stakes 100K. 6% target, 3% daily loss, 6% max loss, 3 minimum trading days.
+- [FTMO (Swing) simulator](https://admvinn.github.io/proppass/firms/ftmo-swing/): FTMO Swing — 2-step. Same 10% / 5% / 10% limits, positions may be held over the weekend.
+- [Prop firm pass rates: what the math actually says](https://admvinn.github.io/proppass/guides/prop-firm-pass-rates/): How hard is it to pass a prop firm challenge? Monte Carlo pass probabilities for FTMO, Apex, Topstep, FundedNext and The5ers at typical trader statistics, and why headline pass rates are so low.
+- [How much should you risk per trade in a prop firm challenge?](https://admvinn.github.io/proppass/guides/risk-per-trade/): Simulated pass probabilities versus risk per trade for popular prop firm rules. Why risking 0.5–1% often beats 2–3% when a daily loss limit is in play.
+- [Trailing vs static drawdown: what it costs you](https://admvinn.github.io/proppass/guides/trailing-vs-static-drawdown/): The difference between trailing and static maximum drawdown, with simulated pass probabilities showing how much trailing drawdown lowers your chance of passing.
+- [How to pass a prop firm challenge, according to the math](https://admvinn.github.io/proppass/guides/how-to-pass-a-prop-firm-challenge/): A practical, simulation-backed guide to passing prop firm evaluations: sizing, daily loss limits, rule selection, number of trades and the mistakes that fail most attempts.
+
+## Notes
+
+- Probe firm rules live on firm pages; solver is deterministic given its seed.
+- Rules change: verify with each firm. Not affiliated with any prop firm.
