@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { FIRMS, DEFAULT_CONFIG } from './src/firms.mjs';
+import { AFFILIATES } from './src/affiliates.mjs';
 
 const BASE = (process.env.BASE_URL || 'https://admvinn.github.io/proppass').replace(/\/$/, '');
 const DIST = process.env.DIST || 'docs';
@@ -78,6 +79,7 @@ function layout({ title, description, canonical, body, jsonld, root = '.' }) {
 <link rel="stylesheet" href="${root}/styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233ddc97'/><path d='M7 21l6-7 4 4 6-8' stroke='%230b0f14' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
+<script defer src="https://proppass-analytics.adm-vinn.workers.dev/hit.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -142,6 +144,7 @@ writeFileSync(join(DIST, 'index.html'), layout({
 // ---------- firm pages ----------
 for (const f of FIRMS) {
   const c = f.config;
+  const aff = AFFILIATES[f.slug] || { url: f.url, label: `Open a ${f.name} challenge`, sponsored: false };
   const body = `
 <h1>${esc(f.name)} challenge simulator — pass probability</h1>
 <p class="sub">${esc(f.tagline)} Model your odds of passing the ${esc(f.product)} with 10,000 Monte Carlo attempts. Adjust the rules, your win rate, reward:risk and risk per trade.</p>
@@ -158,6 +161,7 @@ ${simBlock(f, { root: '../..' })}
     </tbody>
   </table>
   <p class="note">${esc(f.rulesNote)} <a href="${f.url}" rel="noopener nofollow" target="_blank">Check current ${esc(f.name)} rules →</a></p>
+  <p style="margin:18px 0 0"><a class="btn" style="width:auto;padding:11px 18px" href="${aff.url}" target="_blank" rel="${aff.sponsored ? 'sponsored ' : ''}noopener nofollow">${esc(aff.label)} →</a></p>
 </section>
 <section class="section">
   <h2>How to read your ${esc(f.name)} result</h2>
