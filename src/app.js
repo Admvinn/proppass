@@ -202,3 +202,14 @@ function init() {
 
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+// outbound affiliate-link click tracking (fire-and-forget beacon)
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest && e.target.closest('a[data-aff]');
+  if (!a) return;
+  try {
+    const body = JSON.stringify({ p: 'click:' + a.dataset.aff, r: location.pathname, w: 0 });
+    if (navigator.sendBeacon) navigator.sendBeacon('https://proppass-analytics.adm-vinn.workers.dev/h', new Blob([body], { type: 'text/plain' }));
+    else fetch('https://proppass-analytics.adm-vinn.workers.dev/h', { method: 'POST', body, keepalive: true });
+  } catch {}
+}, true);

@@ -168,7 +168,7 @@ ${simBlock(f, { root: '../..' })}
     </tbody>
   </table>
   <p class="note">${esc(f.rulesNote)} <a href="${f.url}" rel="noopener nofollow" target="_blank">Check current ${esc(f.name)} rules →</a></p>
-  <p style="margin:18px 0 0"><a class="btn" style="width:auto;padding:11px 18px" href="${aff.url}" target="_blank" rel="${aff.sponsored ? 'sponsored ' : ''}noopener nofollow">${esc(aff.label)} →</a>${aff.note ? ` <span class="note" style="margin-left:10px">${esc(aff.note)}</span>` : ''}</p>
+  <p style="margin:18px 0 0"><a class="btn" style="width:auto;padding:11px 18px" href="${aff.url}" target="_blank" rel="${aff.sponsored ? 'sponsored ' : ''}noopener nofollow" data-aff="${f.slug}">${esc(aff.label)} →</a>${aff.note ? ` <span class="note" style="margin-left:10px">${esc(aff.note)}</span>` : ''}</p>
 </section>
 <section class="section">
   <h2>How to read your ${esc(f.name)} result</h2>
