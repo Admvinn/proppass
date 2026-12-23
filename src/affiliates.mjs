@@ -12,5 +12,6 @@ export const AFFILIATES = {
     sponsored: true,
     note: 'Coupon code 2I193M',
   },
+  'alpha-capital': { url: 'https://alphacapitalgroup.uk/', label: 'Open an Alpha Capital Evaluation', sponsored: false },
   'ftmo-swing': { url: 'https://ftmo.com/', label: 'Open an FTMO Swing Challenge', sponsored: false },
 };

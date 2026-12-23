@@ -55,6 +55,15 @@ export const FIRMS = [
     rulesNote: 'FTMO Swing has the same numerical limits as Normal (10% target in Phase 1, 5% daily loss, 10% max loss, 4 minimum trading days) but allows holding positions over the weekend. Verify on FTMO’s site.',
     url: 'https://ftmo.com/',
   },
+  {
+    slug: 'alpha-capital',
+    name: 'Alpha Capital Group',
+    product: 'Alpha Pro 8% (2-step)',
+    tagline: '8% then 5% target, 4% daily loss, 8% static max loss, 3 minimum trading days per phase.',
+    config: { accountSize: 50000, profitTargetPct: 8, maxDailyLossPct: 4, maxTotalLossPct: 8, minTradingDays: 3, maxTradingDays: 0, drawdown: 'static' },
+    rulesNote: 'Alpha Pro 8% variant: Phase 1 profit target 8%, Phase 2 profit target 5%. Static maximum drawdown 8%, fixed from the starting balance (never trails). Daily loss limit 4%, balance-based. Minimum 3 trading days per phase, no maximum trading days. 80% performance split as standard. Verify on Alpha Capital Group’s site before buying.',
+    url: 'https://alphacapitalgroup.uk/',
+  },
 ];
 
 export const DEFAULT_CONFIG = {
