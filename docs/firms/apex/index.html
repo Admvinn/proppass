@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Trader Funding Challenge Simulator — Pass Probability Calculator</title>
+<meta name="description" content="Apex Trader Funding Apex 50K Evaluation pass probability calculator: 6% target, 5% trailing drawdown, no daily loss limit, 7 minimum trading days. Free Monte Carlo simulator with your win rate, reward:risk and risk per trade.">
+<link rel="canonical" href="https://admvinn.github.io/proppass/firms/apex/">
+<meta property="og:title" content="Apex Trader Funding Challenge Simulator — Pass Probability Calculator">
+<meta property="og:description" content="Apex Trader Funding Apex 50K Evaluation pass probability calculator: 6% target, 5% trailing drawdown, no daily loss limit, 7 minimum trading days. Free Monte Carlo simulator with your win rate, reward:risk and risk per trade.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://admvinn.github.io/proppass/firms/apex/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233ddc97'/><path d='M7 21l6-7 4 4 6-8' stroke='%230b0f14' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this prop firm simulator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. PropPass runs entirely in your browser and is free to use, with no sign-up."}},{"@type":"Question","name":"How does the Monte Carlo simulation work?","acceptedAnswer":{"@type":"Answer","text":"Each attempt starts at your account size. Every trade risks a fixed percentage and wins with your assumed win rate at your assumed reward:risk ratio. The attempt fails if you breach the daily loss limit or the maximum loss (static or trailing), and passes once you reach the profit target after the minimum number of trading days. PropPass repeats this 10,000 times and reports the share of attempts that pass."}},{"@type":"Question","name":"What win rate and reward:risk should I use?","acceptedAnswer":{"@type":"Answer","text":"Use your own trading statistics — ideally from at least 50–100 trades. A common example is a 45% win rate with a 2R reward:risk ratio, which has positive expectancy (0.45 × 2 − 0.55 = 0.35R per trade)."}},{"@type":"Question","name":"Does risk per trade change my chance of passing?","acceptedAnswer":{"@type":"Answer","text":"Yes, a lot. Higher risk reaches the target faster when you win, but a smaller risk per trade makes the daily loss limit far less likely to be hit first. The \"pass probability vs risk per trade\" chart shows the sweet spot for your assumptions."}},{"@type":"Question","name":"What is the difference between static and trailing drawdown?","acceptedAnswer":{"@type":"Answer","text":"Static drawdown is measured from your initial balance. Trailing drawdown follows your highest balance (or equity), so profits raise the failure threshold — it punishes giving back open profit."}},{"@type":"Question","name":"Is the result a prediction of my real results?","acceptedAnswer":{"@type":"Answer","text":"No. It is a probability model based on the assumptions you enter: fixed risk, fixed reward:risk, independent trades with a constant win rate. Real trading has streaks, slippage, news events and changing volatility. Use it to compare rule sets and sizing, not to predict outcomes."}}]}</script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="../../index.html"><span class="mark"></span>PropPass</a>
+  <nav>
+    <a href="../../index.html">Simulator</a>
+    <a href="../../firms/ftmo/index.html">FTMO</a><a href="../../firms/apex/index.html">Apex Trader Funding</a><a href="../../firms/topstep/index.html">Topstep</a><a href="../../firms/fundednext/index.html">FundedNext</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>Apex Trader Funding challenge simulator — pass probability</h1>
+<p class="sub">6% target, 5% trailing drawdown, no daily loss limit, 7 minimum trading days. Model your odds of passing the Apex 50K Evaluation with 10,000 Monte Carlo attempts. Adjust the rules, your win rate, reward:risk and risk per trade.</p>
+
+<div class="layout">
+  <div class="card">
+    <h2>Challenge rules</h2>
+    <label for="preset">Firm preset</label>
+    <select id="preset">
+      <option value="">Custom / start from scratch</option>
+      <option value="ftmo">FTMO — FTMO Challenge — Normal (2-step)</option><option value="apex" selected>Apex Trader Funding — Apex 50K Evaluation</option><option value="topstep">Topstep — Topstep 50K Trading Combine</option><option value="fundednext">FundedNext — FundedNext Stellar 2-Step 50K</option><option value="the5ers">The5ers — The5ers High Stakes 100K</option><option value="ftmo-swing">FTMO (Swing) — FTMO Swing — 2-step</option>
+    </select>
+    <div class="grid2">
+      <div><label for="accountSize">Account size ($)</label><input id="accountSize" type="number" min="100" step="1000" value="50000"></div>
+      <div><label for="profitTargetPct">Profit target (%)</label><input id="profitTargetPct" type="number" min="0.1" step="0.5" value="6"></div>
+      <div><label for="maxDailyLossPct">Max daily loss (%)</label><input id="maxDailyLossPct" type="number" min="0" step="0.5" value="0"></div>
+      <div><label for="maxTotalLossPct">Max total loss (%)</label><input id="maxTotalLossPct" type="number" min="0.1" step="0.5" value="5"></div>
+      <div><label for="minTradingDays">Min trading days</label><input id="minTradingDays" type="number" min="0" step="1" value="7"></div>
+      <div><label for="maxTradingDays">Time limit (days, 0 = none)</label><input id="maxTradingDays" type="number" min="0" step="1" value="0"></div>
+      <div><label for="drawdown">Drawdown type</label><select id="drawdown"><option value="static">Static (from initial balance)</option><option value="trailing" selected>Trailing (follows equity peak)</option></select></div>
+      <div><label for="tradesPerDay">Trades per day</label><input id="tradesPerDay" type="number" min="1" step="1" value="2"></div>
+      <div><label for="winRate">Win rate (%)</label><input id="winRate" type="number" min="1" max="99" step="1" value="45"></div>
+      <div><label for="rr">Reward : risk (R)</label><input id="rr" type="number" min="0.05" step="0.1" value="2"></div>
+      <div><label for="riskPct">Risk per trade (%)</label><input id="riskPct" type="number" min="0.05" step="0.1" value="1"></div>
+    </div>
+    <button class="btn" id="run" type="button">Run simulation</button>
+    <button class="btn secondary" id="share" type="button">Copy shareable link</button>
+    <p class="note">10,000 Monte Carlo attempts per run. Your win rate, R and risk per trade are assumptions — the result is only as good as they are.</p>
+  </div>
+  <div>
+    <div id="results">
+      <div class="stats" id="stats"></div>
+      <p class="note" id="interpretation"></p>
+      <div class="card" style="margin-top:14px">
+        <h2>Sample equity paths</h2>
+        <canvas id="paths" aria-label="Sample equity paths"></canvas>
+      </div>
+    </div>
+    <div class="card" id="risk-block" style="margin-top:14px">
+      <h2>Pass probability vs risk per trade</h2>
+      <canvas id="risk" aria-label="Pass probability by risk per trade"></canvas>
+      <table style="margin-top:10px">
+        <thead><tr><th>Risk per trade</th><th>Pass probability</th><th>Avg days</th></tr></thead>
+        <tbody id="sweep-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>window.PROPPASS_DEFAULTS_CONFIG={"accountSize":50000,"profitTargetPct":6,"maxDailyLossPct":0,"maxTotalLossPct":5,"minTradingDays":7,"maxTradingDays":0,"winRate":0.45,"rr":2,"riskPct":1,"tradesPerDay":2,"drawdown":"trailing"};window.PROPPASS_PRESET={"slug":"apex","name":"Apex Trader Funding","config":{"accountSize":50000,"profitTargetPct":6,"maxDailyLossPct":0,"maxTotalLossPct":5,"minTradingDays":7,"maxTradingDays":0,"drawdown":"trailing"}};window.PROPPASS_FIRMS=[{"slug":"ftmo","name":"FTMO","config":{"accountSize":100000,"profitTargetPct":10,"maxDailyLossPct":5,"maxTotalLossPct":10,"minTradingDays":4,"maxTradingDays":0,"drawdown":"static"}},{"slug":"apex","name":"Apex Trader Funding","config":{"accountSize":50000,"profitTargetPct":6,"maxDailyLossPct":0,"maxTotalLossPct":5,"minTradingDays":7,"maxTradingDays":0,"drawdown":"trailing"}},{"slug":"topstep","name":"Topstep","config":{"accountSize":50000,"profitTargetPct":6,"maxDailyLossPct":2,"maxTotalLossPct":4,"minTradingDays":5,"maxTradingDays":0,"drawdown":"trailing"}},{"slug":"fundednext","name":"FundedNext","config":{"accountSize":50000,"profitTargetPct":8,"maxDailyLossPct":5,"maxTotalLossPct":10,"minTradingDays":3,"maxTradingDays":0,"drawdown":"static"}},{"slug":"the5ers","name":"The5ers","config":{"accountSize":100000,"profitTargetPct":6,"maxDailyLossPct":3,"maxTotalLossPct":6,"minTradingDays":3,"maxTradingDays":0,"drawdown":"static"}},{"slug":"ftmo-swing","name":"FTMO (Swing)","config":{"accountSize":100000,"profitTargetPct":10,"maxDailyLossPct":5,"maxTotalLossPct":10,"minTradingDays":4,"maxTradingDays":0,"drawdown":"static"}}];</script>
+<script type="module" src="../../app.js"></script>
+<section class="section">
+  <h2>Apex 50K Evaluation rules used in the simulator</h2>
+  <table>
+    <tbody>
+      <tr><th>Account size</th><td>$50,000</td></tr>
+      <tr><th>Profit target</th><td>6% ($3,000)</td></tr>
+      <tr><th>Max daily loss</th><td>None</td></tr>
+      <tr><th>Max total loss</th><td>5% ($2,500) · trailing</td></tr>
+      <tr><th>Minimum trading days</th><td>7</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Apex 50K evaluation: profit target $3,000 (6%), trailing drawdown $2,500 (5%), no daily loss limit, minimum 7 trading days. Trailing drawdown stops trailing once the threshold reaches your starting balance. Rules differ by account size and can change — verify on Apex’s site. <a href="https://apextraderfunding.com/" rel="noopener nofollow" target="_blank">Check current Apex Trader Funding rules →</a></p>
+</section>
+<section class="section">
+  <h2>How to read your Apex Trader Funding result</h2>
+  <p class="muted">The big number is the share of simulated attempts that reached the profit target before breaking a loss rule. “Fail — daily loss” and “Fail — max loss” split the failures by cause; if one dominates, fix that rule first (usually by risking less per trade). “Median days to pass” tells you the typical time to finish, and the risk chart at the bottom shows which risk per trade maximises your pass probability under your assumptions.</p>
+</section>
+<section class="section faq"><h2>FAQ</h2><dl><dt>Is this prop firm simulator free?</dt><dd>Yes. PropPass runs entirely in your browser and is free to use, with no sign-up.</dd><dt>How does the Monte Carlo simulation work?</dt><dd>Each attempt starts at your account size. Every trade risks a fixed percentage and wins with your assumed win rate at your assumed reward:risk ratio. The attempt fails if you breach the daily loss limit or the maximum loss (static or trailing), and passes once you reach the profit target after the minimum number of trading days. PropPass repeats this 10,000 times and reports the share of attempts that pass.</dd><dt>What win rate and reward:risk should I use?</dt><dd>Use your own trading statistics — ideally from at least 50–100 trades. A common example is a 45% win rate with a 2R reward:risk ratio, which has positive expectancy (0.45 × 2 − 0.55 = 0.35R per trade).</dd><dt>Does risk per trade change my chance of passing?</dt><dd>Yes, a lot. Higher risk reaches the target faster when you win, but a smaller risk per trade makes the daily loss limit far less likely to be hit first. The &quot;pass probability vs risk per trade&quot; chart shows the sweet spot for your assumptions.</dd><dt>What is the difference between static and trailing drawdown?</dt><dd>Static drawdown is measured from your initial balance. Trailing drawdown follows your highest balance (or equity), so profits raise the failure threshold — it punishes giving back open profit.</dd><dt>Is the result a prediction of my real results?</dt><dd>No. It is a probability model based on the assumptions you enter: fixed risk, fixed reward:risk, independent trades with a constant win rate. Real trading has streaks, slippage, news events and changing volatility. Use it to compare rule sets and sizing, not to predict outcomes.</dd></dl></section></main>
+<footer><div class="wrap">
+  PropPass is a free Monte Carlo simulator for educational purposes. It is not financial advice and is not affiliated with any prop firm.
+  Firm rules change — always verify them on the firm's website. <a href="../../about/index.html">About</a> · <a href="../../privacy/index.html">Privacy</a>
+</div></footer>
+</body>
+</html>

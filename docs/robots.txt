@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://admvinn.github.io/proppass/sitemap.xml
